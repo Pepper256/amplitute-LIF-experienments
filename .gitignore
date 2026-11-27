@@ -1,0 +1,35 @@
+# model weights: large, and every one is reproducible from a command in README.md / FINDINGS.md
+*.pt
+*.pth
+*.ckpt
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# datasets (downloaded separately, never committed)
+data/
+
+# LaTeX build artefacts (main.pdf IS committed)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.blg
+paper/*.bbl
+paper/*.synctex.gz
+paper/*.toc
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# never commit credentials
+.env
+*.pem

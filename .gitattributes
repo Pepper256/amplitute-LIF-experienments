@@ -1,0 +1,6 @@
+# keep sources LF everywhere; only real binaries are binary
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pt binary

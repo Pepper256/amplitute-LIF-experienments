@@ -1,0 +1,99 @@
+{
+  "device": "cuda",
+  "dataset": "cifar10",
+  "rows": [
+    {
+      "dataset": "cifar10",
+      "model": "v5 sigmoid T=1",
+      "T": 1,
+      "f_shape": "sigmoid",
+      "grad_mode": "full",
+      "params": 3083010,
+      "param_KiB": 12043.0078125,
+      "synapses": 3082000,
+      "hidden_events_per_sample": 178.44140625,
+      "out_events_per_sample": 3.611328125,
+      "mean_spike_value": 0.9785789462522712,
+      "layer1_macs_per_sample": 3072000,
+      "layer2_events_per_sample": 1784.4140625,
+      "total_ops_per_sample": 3073784.4140625,
+      "latency_b1": {
+        "median_ms": 2.9445500003930647,
+        "p90_ms": 3.569400003470946,
+        "min_ms": 2.5730999986990355,
+        "samples_per_s": 339.6104667492524
+      },
+      "throughput_bB": {
+        "median_ms": 11.189650002052076,
+        "p90_ms": 14.130900002783164,
+        "min_ms": 9.166900003037881,
+        "samples_per_s": 89.3683001538573
+      },
+      "peak_mem_MiB": 79.875,
+      "train_s": 184.9,
+      "test_acc": 0.4128
+    },
+    {
+      "dataset": "cifar10",
+      "model": "v5 tanh+0.5 T=1",
+      "T": 1,
+      "f_shape": "tanh_const",
+      "grad_mode": "full",
+      "params": 3083010,
+      "param_KiB": 12043.0078125,
+      "synapses": 3082000,
+      "hidden_events_per_sample": 156.447265625,
+      "out_events_per_sample": 3.54296875,
+      "mean_spike_value": 1.473361170584637,
+      "layer1_macs_per_sample": 3072000,
+      "layer2_events_per_sample": 1564.47265625,
+      "total_ops_per_sample": 3073564.47265625,
+      "latency_b1": {
+        "median_ms": 2.9155000011087395,
+        "p90_ms": 3.551100002368912,
+        "min_ms": 2.5924000001396053,
+        "samples_per_s": 342.99434046294243
+      },
+      "throughput_bB": {
+        "median_ms": 11.990550003247336,
+        "p90_ms": 14.441300001635682,
+        "min_ms": 10.574499996437225,
+        "samples_per_s": 83.39901003116417
+      },
+      "peak_mem_MiB": 86.203125,
+      "train_s": 184.6,
+      "test_acc": 0.3888
+    },
+    {
+      "dataset": "cifar10",
+      "model": "binary LIF T=1",
+      "T": 1,
+      "f_shape": "linear",
+      "grad_mode": "full",
+      "params": 3083010,
+      "param_KiB": 12043.0078125,
+      "synapses": 3082000,
+      "hidden_events_per_sample": 449.189453125,
+      "out_events_per_sample": 2.724609375,
+      "mean_spike_value": 1.0,
+      "layer1_macs_per_sample": 3072000,
+      "layer2_events_per_sample": 4491.89453125,
+      "total_ops_per_sample": 3076491.89453125,
+      "latency_b1": {
+        "median_ms": 2.864650003175484,
+        "p90_ms": 3.4014999982900918,
+        "min_ms": 2.315099998668302,
+        "samples_per_s": 349.08278459549797
+      },
+      "throughput_bB": {
+        "median_ms": 11.33740000295802,
+        "p90_ms": 14.731800001754891,
+        "min_ms": 9.81310000497615,
+        "samples_per_s": 88.20364455158077
+      },
+      "peak_mem_MiB": 83.94921875,
+      "train_s": 182.5,
+      "test_acc": 0.2511
+    }
+  ]
+}

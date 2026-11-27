@@ -1,0 +1,585 @@
+% ============================================================================
+%  Amplitude-carrying spiking neurons -- paper template
+%
+%  Compile:  latexmk -pdf main.tex      (or: pdflatex, bibtex, pdflatex x2)
+%  Every number in the tables comes from runs/ in the parent directory; the
+%  few open items are marked with  % TODO .
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[round]{natbib}
+\usepackage{xcolor}
+\usepackage{siunitx}
+
+\graphicspath{{figures/}}
+
+% --- placeholder macro: prints a coloured TODO that is easy to grep ----------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{\bfseries The Behavior of Encoding Amplitute in Spiking Neurons}
+\author{Author Name\thanks{Affiliation. \texttt{email@example.com}}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Most spiking neural networks (SNNs) use Leaky Integrate-and-Fire (LIF) neurons. These neurons are claimed
+to excel in computation speed and better model the actual neuron than a regular artificial neural network (ANN).
+However, the LIF neuron suffers from the difficulty of training and less precision in short time steps than ANNs. This paper propose
+a new type of LIF neuron that encodes amplitute information into spikes to achieve similar precision of ANNs in small timesteps,
+and analyze the tradeoffs for encoding amplitute compared to LIF neurons. This paper also experiement on the amplitute and measures
+its ability to converge.
+\end{abstract}
+
+\section{Introduction}
+
+Spiking neural networks (SNNs) often uses Leaky Integrate-and-Fire (LIF) neurons to model neuron
+behavior. The mathematical expression is as follows:
+
+$\tau_m \frac_{dt}^{dV} = -(V(t) - V_th) + RI(t)$
+
+Where $\tau_m$ is a constant, $V(t)$ is the membrane voltage, $V_th$ is the threshold voltage of firing,
+$R$ is the membrane electral resistance, and $I(t)$ is the input current.
+
+When firing occurs, the rule is as follows:
+
+If $V(t^-) \ge V_th$, $S(t) = 1$ and $V(t^+) = 0$, else $V(t^+) = V(t^-), S(t) = 0$.
+
+By writing this rule in to more compacted mathmatical form:
+
+$S(t) = H(V(t^-) - V_th), V(t^+) = (1 - H(V(t^-) - V_th))V(t^-)$
+
+Where $H(x)$ is the heaviside step function and $H(0) = 1$.
+
+
+\paragraph{The neuron.}
+Let $z=\tilde v_t-\theta$ be the membrane potential relative to threshold. The neuron
+we study emits
+\begin{equation}
+  s_t = H(z)\,f(z),\qquad H(z)=\mathbb{1}[z\ge 0],
+  \label{eq:neuron}
+\end{equation}
+and then resets, $\tilde v_{t+1}\leftarrow\beta\,\tilde v_t+I_{t+1}$ with the
+post-spike potential set to zero. Setting $f\equiv 1$ recovers the ordinary binary
+LIF; setting $f(z)=\pi+\min(z,c)$ gives the bounded affine amplitude of
+\citet{neuron_doc_v5}; setting $f=0$ on the negative half-line and $f(z)=z$ above it
+gives a rectified unit.
+
+\paragraph{The gradient, exactly.}
+Differentiating \eqref{eq:neuron} in the distributional sense,
+\begin{equation}
+  \frac{\partial s}{\partial z}
+  = \underbrace{f'(z)\,H(z)}_{\text{branch}}
+  + \underbrace{f(0)\,\delta(z)}_{\text{jump}} .
+  \label{eq:product}
+\end{equation}
+The first term is exact and needs no surrogate. The second is a genuine discontinuity
+of height $f(0)$ and is where the surrogate enters; a pseudo-derivative
+$\sigma'$ replaces $\delta$.
+
+\paragraph{Two requirements.}
+Equation~\eqref{eq:product} predicts that a usable amplitude domain must satisfy
+two conditions that pull in opposite directions.
+
+\begin{enumerate}
+\item \textbf{The branch term must decay.} If $f'$ stays large above threshold, the
+  optimiser has a descent direction that simply makes firing units louder, which is
+  shorter than learning a code. We observe two distinct degenerate fixed points
+  depending on how large the residual is (\S\ref{sec:collapse}).
+\item \textbf{The jump must be non-zero.} If $f(0)=0$ the output is continuous at
+  threshold and the gradient is exact --- and exactly zero on every unit that has not
+  fired. A network initialised silent then has zero gradient everywhere and cannot
+  start at all (\S\ref{sec:dead}).
+\end{enumerate}
+
+\paragraph{Result.}
+$f(z)=\tfrac12+\tanh z$ satisfies both. On MNIST it is the best of six amplitude
+domains we tried, reaching \SI{98.27}{\percent} at $T=2$ versus
+\SI{96.67}{\percent} for a binary LIF at the same $T$, and it stays within
+\SI{0.21}{\percent} of a 25-step binary LIF.
+
+\section{Related work}
+
+\paragraph{Surrogate gradients.} Replacing the derivative of the Heaviside nonlinearity by a
+pseudo-derivative is the standard way to train an SNN by gradient descent
+\citep{neftci2019surrogate,zenke2018superspike}, including its through-time variants
+\citep{lee2016training}; \citet{shrestha2018slayer} derive the same object from a spike-train
+error functional, and \citet{kaiser2020decolle} show that surrogates also support local,
+layer-wise rules that avoid backpropagation through time. A large literature then tunes the
+surrogate itself --- its shape and smoothness \citep{li2021dspike,deng2023sml}, its width
+\citep{lian2023lsg}, its sparsity \citep{li2024sparse}, its adaptation during training
+\citep{vandenberghe2025adaptive}, and its second differentiability, which makes second-order
+meta-learning possible \citep{stewart2022meta}.
+
+Two recent results give the practice its theory. \citet{gygax2025underpinnings} show that the
+surrogate derivative coincides with the derivative of a smoothed probabilistic
+(escape-noise) model and hence with stochastic automatic differentiation, while not being the
+gradient of any surrogate loss; \citet{eilers2025ntk} extend the neural tangent kernel to
+surrogate-gradient learning and prove that gradient descent on a jump activation is also
+ill-posed in the infinite-width limit. The empirical counterpart is \citet{zenke2021robustness},
+and it is a useful foil for us: across a range of tasks the \emph{shape} of the
+pseudo-derivative barely matters and essentially only its \emph{scale} does.
+
+That conclusion is what our setting changes. Every paper above treats the surrogate as a
+replacement for a derivative that does not exist, so the pseudo-derivative is free to be
+symmetric, and only its width sets the scale of the gradient. Here the amplitude domain
+contributes an exact branch term $f'(z)H(z)$ and only the delta at threshold is surrogated
+\eqref{eq:product}. \emph{Shape} therefore enters the gradient through a real term rather than
+through the width of a pseudo-derivative, and it enters asymmetrically: below threshold the
+jump dominates and the shape is irrelevant, above threshold only the branch term survives and
+its decay is what orders Table~\ref{tab:shapes}. A domain with the same jump height, the same
+surrogate and the same width differs by \SI{0.89}{\percent} at $T=1$ depending only on the tail.
+
+\paragraph{Multi-valued spikes.} An event that carries more than one bit is not new. Multi-level
+firing (MLF) \citep{fang2021mlf} replaces a binary unit by a bank of $L$ sub-units with shifted
+thresholds, so that the output is an integer in $[0,L]$ and the amplitude is a staircase;
+\citet{xu2025vn} show that a single virtual neuron reproduces that arithmetic at a fraction of
+the BPTT cost, \citet{gu2025tmn} obtain three symbols per step from a
+$\pm\tfrac12\theta$ predictive threshold, and phase-weighted spikes
+\citep{kim2018weighted} make the code capacity grow exponentially rather than linearly in the
+number of steps. Outside spiking networks the same move is routine: binarised and low-bit
+networks \citep{courbariaux2016bnn,zhou2016dorefa} exist precisely because one bit per unit is
+the binding constraint at low precision.
+
+Our neuron differs in one specific respect, and it is exactly the respect that matters for the
+question asked here: the amplitude is a \emph{continuous} function $f(z)$ of the threshold
+excess of a \emph{single} unit, not a sum of $L$ binary sub-units each carrying its own
+surrogate. The staircase formulation sidesteps the problem rather than solving it --- every
+sub-unit contributes only a delta, so MLF never has to state what happens to $f'$ above
+threshold and can only approximate a linear ramp from above. Making the amplitude continuous
+forces that question, and \S\ref{sec:shapes}--\ref{sec:collapse} answer it: with the exact
+product rule the linear ramp is the worst domain that trains at all
+(\SI{58.73}{\percent}); deleting its branch term and nothing else recovers
+\SI{96.63}{\percent}; and a domain whose derivative decays needs no deletion and reaches
+\SI{98.27}{\percent}.
+In this sense our result is a statement about MLF too: it says which continuous limits of the
+staircase are learnable, and that the answer is not ``the limit MLF converges to''.
+
+\paragraph{Graded signalling in real neurons.} A biological motivation for an analogue
+amplitude exists but should not be over-read. Action-potential waveform and hence
+transmitter release are graded and are modulated on timescales of tens of milliseconds to
+seconds \citep{zbili2019amplitude}, and in the axon the duration of a single spike is set
+locally, bouton by bouton, by the clustering of voltage-gated channels
+\citep{rowan2016synapse}. Bursts provide a second, coarser multi-level channel
+\citep{payeur2021burst}. None of these is a monotone function of the threshold excess of the
+emitting cell: they are amplitude modulations carried by additional state --- presynaptic
+membrane potential, channel density, the recovery variable. The same is true of the dendritic
+literature that motivates ``a neuron is more than a threshold'' \citep{gidon2020dendritic,
+beniaguev2021single}: what makes a cortical neuron a deep network is a second, input-driven
+state, not a reinterpretation of the overshoot. Our $f$ is therefore a modelling device, not a
+claim about a particular cell; what we show is what such a device costs and which of its shapes
+can be trained, not that the brain uses this one. A related caution from our own earlier
+measurements is that under deterministic constant-current drive the overshoot carries no
+information beyond the spike count, because all three are monotone functions of the same
+scalar; the rate-coding experiment of \S\ref{sec:results} is the version of that warning that
+survives, in which the amplitude buys resolution of the \emph{readout} rather than extra input
+channels.
+
+\paragraph{Cost.} Neuromorphic hardware makes a binary event the unit of cost
+\citep{roy2019towards,davies2018loihi}, and the efficiency case for SNNs is routinely made in
+events per synapse \citep{dampfhoffer2022energy}. An event that carries an $L$-bit amplitude is
+not an $L$-bit-free event: it needs either $L$ binary events, as in MLF, or an analogue
+multiply, as here. We therefore report latency, peak memory and event counts for every
+configuration (Table~\ref{tab:cost}) rather than an energy estimate, and we note where the
+accounting changes sign: the amplitude domain is denser than a binary LIF at the same $T$
+($14{,}155$ against $8{,}793$ events per sample at $T=25$), and at $T=25$ under direct encoding
+the first layer costs $T\cdot784\cdot1000$ dense multiply--accumulates, $29\times$ the
+operation count of an equally sized ANN. Whatever the amplitude buys at $T\le2$ is paid for in
+events, and the trade is only favourable while $T$ is small.
+
+
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Network.} A two-layer fully connected SNN, $784\to1000\to10$, both layers
+using the neuron of \eqref{eq:neuron} with $\beta=0.9$, $\theta=1$. The input is
+``direct'': the $28\times28$ image, with pixels in $[0,1]$ and no normalisation, is
+injected as an identical analogue current at every step. The readout is the charge
+\begin{equation}
+  \ell_j=\sum_{t=1}^{T}s_{j,t},
+\end{equation}
+used directly as a logit (no bias, no temperature, no division by $T$), and the loss
+is cross-entropy.
+
+\paragraph{Training.} Adam with learning rate $10^{-3}$, cosine annealing, batch size
+$128$, 15 epochs, $55{,}000$ training images and a $5{,}000$-image validation split
+from the training set; the test set is used once. Unless stated otherwise all numbers
+are single-seed ($0$); the configurations marked $\dagger$ were repeated with a second
+seed.
+
+\paragraph{Baseline.} The same architecture with a binary LIF ($f\equiv1$,
+reset by subtraction), identical hyper-parameters and initialisation, is the control.
+
+\section{Which amplitude domain works?}
+\label{sec:shapes}
+
+Table~\ref{tab:shapes} compares six amplitude domains at $T\in\{1,2\}$.
+All use the exact product rule of \eqref{eq:product} with $f(0)$ as the jump weight.
+
+\begin{table}[t]
+\centering
+\caption{Test accuracy on MNIST for different amplitude domains $f$, same
+architecture, hyper-parameters and initialisation. $T$ is the number of inference
+steps. All entries are seed $0$.}
+\label{tab:shapes}
+\begin{tabular}{llrr}
+\toprule
+$f(z)$ & shape & $T=1$ & $T=2$ \\
+\midrule
+$\tfrac12+\tanh z$            & exponential tail ($f'\sim 4e^{-2z}$) & \textbf{98.03} & \textbf{98.27} \\
+$\sigma(z)$                   & exponential tail ($f'\sim e^{-z}$)   & 97.42 & 98.00 \\
+$\tfrac12+\arctan z$          & algebraic tail ($f'\sim z^{-2}$)     & 97.14 & 97.97 \\
+$\pi+\min(z,c)$, surrogate-only & linear, capped                     & ---   & 96.63 \\
+$\pi+\min(z,c)$, exact gradient & linear, capped                    & ---   & 58.73 \\
+$\tanh z$                     & $f(0)=0$, no jump                    & 9.80  & 9.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three features of Table~\ref{tab:shapes} organise the rest of the paper.
+
+\paragraph{The ordering follows the tail, not the peak.} The three working domains
+share $f(0)=\tfrac12$ and differ only in how fast $f'$ decays
+(Table~\ref{tab:tails}). Their ranking at $T=1$ is exactly the ranking of the tail:
+$0.010$, $0.045$ and $0.100$ at $z=3$ correspond to \SI{98.03}{\percent},
+\SI{97.42}{\percent} and \SI{97.14}{\percent}. Note that $\sigma$ has the
+\emph{lowest} peak derivative ($0.25$) and still beats $\arctan$, whose peak is
+$1.0$: what matters is the residual far above threshold, not the slope at threshold.
+
+\begin{table}[t]
+\centering
+\caption{The derivative of each amplitude domain. $f(0)$ is the jump height and hence
+the weight of the delta term in \eqref{eq:product}; $f'(z)$ for $z>0$ is the branch
+term.}
+\label{tab:tails}
+\begin{tabular}{lcccccl}
+\toprule
+$f$ & $f(0)$ & $f'(0)$ & $f'(1)$ & $f'(2)$ & $f'(3)$ & asymptotic \\
+\midrule
+$\tfrac12+\tanh z$   & 0.50 & 1.00 & 0.420 & 0.071 & \textbf{0.010} & $4e^{-2z}$ \\
+$\sigma(z)$          & 0.50 & 0.25 & 0.197 & 0.105 & 0.045 & $e^{-z}$ \\
+$\tfrac12+\arctan z$ & 0.50 & 1.00 & 0.500 & 0.200 & \textbf{0.100} & $z^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{tails.png}
+\caption{The three working amplitude domains (left) and their derivatives above
+threshold (right, log scale). All three have $f(0)=\tfrac12$, so all three admit a
+delta term of the same weight; they differ only in how fast the branch term $f'$
+decays. At $z=3$ the algebraic tail of $\arctan$ is ten times the exponential tail of
+$\tanh$, and it is this residual --- not the slope at threshold --- that orders the
+accuracies in Table~\ref{tab:shapes}.}
+\label{fig:tails}
+\end{figure}
+
+\paragraph{An exact gradient is not automatically a usable one.} The linear domain
+$\pi+\min(z,c)$ has $f'\equiv1$ up to the cap. With the exact product rule it
+collapses to \SI{58.73}{\percent}; only when the branch term is \emph{removed}
+(surrogate-only backward, forcing the network to treat its analogue output as if it
+were binary) does it reach \SI{96.63}{\percent}. A saturating $f$ with a decaying
+derivative recovers \SI{98.00}{\percent} \emph{with} the exact product rule.
+
+\paragraph{Continuity is fatal, not helpful.} $\tanh z$ has $f(0)=0$: the output is
+continuous at threshold and the gradient is exact. It does not train at all
+(\SI{9.80}{\percent}, i.e.\ chance) --- see \S\ref{sec:dead}.
+
+\section{Why some amplitude domains die}
+\label{sec:dead}
+
+Table~\ref{tab:init} reports the gradient available at initialisation, on one batch,
+for three domains. In all three cases no output unit fires at initialisation, and the
+training loss is exactly $\ln 10$. Only for $f=\tanh$ is the gradient \emph{exactly}
+zero, and the run then stays at $\ln 10$ for all 15 epochs.
+
+\begin{table}[t]
+\centering
+\caption{Gradient at initialisation (one batch of 256 images, $T=2$). No output unit
+fires in any row. Only $f=\tanh$ has zero gradient, because $f(0)=0$ removes the
+delta term and $H(z)=0$ removes the branch term.}
+\label{tab:init}
+\begin{tabular}{lrrr}
+\toprule
+$f$ & output spikes / sample & $\lVert\nabla\rVert_{\mathrm{fc1}}$ & $\lVert\nabla\rVert_{\mathrm{fc2}}$ \\
+\midrule
+$\tanh z$             & 0.000 & $\mathbf{0}$ & $\mathbf{0}$ \\
+$\tfrac12+\tanh z$    & 0.000 & $7.01\times10^{-3}$ & $1.71\times10^{-3}$ \\
+$\sigma(z)$           & 0.000 & $3.24\times10^{-3}$ & $1.46\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanism is visible directly in the surrogate: for a unit that has \emph{not}
+fired, a domain with $f(0)>0$ still passes a gradient through the delta term,
+$f(0)\,\hat\delta(z)$, which is non-zero (and large) just below threshold ---
+$\hat\delta(-0.005)=0.79$ and $\hat\delta(-0.05)=0.20$ for the fast-sigmoid surrogate
+$1/(1+25|z|)^2$ used throughout --- whereas a domain with $f(0)=0$ passes nothing,
+because the branch term still carries the factor $H(z)=0$. The surrogate is therefore
+not an approximation device; it is the \emph{bootstrap} that lets silent units learn,
+and its half-width here is $1.7\,$\% of $\theta$, so it acts only in the immediate
+neighbourhood of the threshold.
+
+This also explains why the ``$\pi=0$ degenerate case'' of \citet{neuron_doc_v5} is
+impractical despite being well defined: it has $f(0)=0$ and inherits the same
+dead-start.
+
+\section{Collapse modes when the branch term does not decay}
+\label{sec:collapse}
+
+With $f'$ large above threshold the network converges quickly, but to a degenerate
+state. Which state depends on how large the residual is.
+
+\begin{table}[t]
+\centering
+\caption{Two degenerate fixed points, both reached within 15 epochs. ``Uniform'' means
+every output unit fires at every step and the ten logits are equal; ``sparse'' means
+most output units never fire and a few carry very large values.}
+\label{tab:collapse}
+\begin{tabular}{lll}
+\toprule
+ & exact branch, $f'=1$ & growing branch, $f'=z+\tfrac12$ \\
+\midrule
+logit range            & $[0,\,53.4]$              & $[0,\,4.0]$ (both at the cap) \\
+all-zero samples       & \SI{38.4}{\percent}       & \SI{0}{\percent} \\
+output units firing    & $1.0$ of 10               & $10.0$ of 10 \\
+spread of the 10 logits& $10.27$                   & $\mathbf{0.011}$ \\
+test accuracy          & \SI{58.73}{\percent}      & \SI{9.80}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A constant residual ($f'=1$) produces a \emph{sparse} collapse: units that never fire
+receive no gradient and freeze, while the survivors are pushed to very large
+amplitudes. A residual that \emph{grows} with distance produces a \emph{uniform}
+collapse: every unit is pushed over threshold and then to the amplitude cap, after
+which $\partial s/\partial v=0$ and the output becomes a constant vector. The second
+is strictly worse because it destroys the ordering as well as the magnitude.
+
+\paragraph{What does not help.} Replacing the loss with a scale-invariant cosine
+similarity suppresses the amplitude growth (mean spike value $0.99\to0.41$) but leaves
+all ten output units firing, so the readout stays constant and accuracy stays at
+chance. Capping the amplitude, rescaling the presynaptic spike vector, and changing
+the reset rule all fail for the same reason: none of them changes the sign of the
+residual gradient above threshold.
+
+\section{Results}
+\label{sec:results}
+
+\subsection*{$T$ sweep}
+
+\begin{table}[t]
+\centering
+\caption{Test accuracy against the inference window $T$. $f=\tfrac12+\tanh z$ except
+where marked. Two-seed entries are $\text{seed }0/\text{seed }1$.}
+\label{tab:Tsweep}
+\begin{tabular}{lccc}
+\toprule
+ & $T=1$ & $T=2$ & $T=25$ \\
+\midrule
+binary LIF (control)             & 94.25            & 96.67 / 96.51 & \textbf{98.48} \\
+$f=\sigma$                       & 97.42 / 97.63$^\dagger$ & 98.00 / 97.85$^\dagger$ & 98.43 / 98.49$^\dagger$ \\
+$f=\tfrac12+\tanh$               & \textbf{98.03}   & \textbf{98.27} & 98.46 / 98.50$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paired McNemar tests on the same $10{,}000$-image test set:
+$+1.60$ points for $f=\tfrac12+\tanh$ over the binary LIF at $T=2$ ($p<0.0001$),
+$+3.78$ points at $T=1$, and $+0.61$ points over $f=\sigma$ at $T=1$
+($p<0.0001$). At $T=25$ nothing is distinguishable: $f=\tfrac12+\tanh$ against the
+binary LIF gives $-0.02$ and $+0.02$ points on the two seeds ($p=0.92$ both), and
+against $f=\sigma$ gives $+0.03$ and $+0.01$ ($p=0.84$ and $p=1.00$).
+
+The most informative single number in the table is the one that does \emph{not}
+change: for $f=\tfrac12+\tanh$ the gap between $T=2$ and $T=25$ is $+0.19$ points and
+is not significant ($p=0.10$), whereas for the binary LIF the same gap is $+1.81$
+points. Under direct encoding the analogue domain therefore reaches its asymptote within two
+steps, which is what the tie-breaking argument of \S6 predicts: once the readout has
+enough resolution to separate the classes that fire simultaneously, extra integration
+steps have nothing left to add. We stress that this is a property of the noiseless
+input; \S5 shows that it disappears under rate coding, where further steps keep
+reducing sampling noise.
+
+\subsection*{Cost}
+
+\begin{table}[t]
+\centering
+\caption{Inference cost on an AMD Radeon 780M iGPU (PyTorch eager, wall clock with a
+synchronisation before and after each call, median of 120 runs; two independent
+sessions, values averaged). Events are counted on real MNIST data; the input layer is
+analogue under direct encoding and is therefore costed as dense multiply-accumulate
+(MAC), $T\times784\times1000$. Absolute latencies drift by up to \SI{40}{\percent}
+between sessions on this integrated GPU; the ordering and the memory figures are
+stable.}
+\label{tab:cost}
+\begin{tabular}{lrrrrr}
+\toprule
+model & $T$ & latency (ms) & peak mem.\ (MiB) & events / sample & accuracy \\
+\midrule
+ANN $784$-$512$-$512$-$10$          & 1  & \textbf{0.91} & \textbf{43}  & (671{,}754 MAC) & \textbf{98.53} \\
+binary LIF                           & 2  & 3.89 & 69  & 5{,}970  & 96.67 \\
+$f=\tfrac12+\tanh$                   & 1  & 2.36 & 68  & 2{,}119  & 98.03 \\
+$f=\tfrac12+\tanh$                   & 2  & 4.28 & 73  & 5{,}068  & 98.27 \\
+binary LIF                           & 25 & 27.5 & 162 & 8{,}793 & 98.48 \\
+$f=\tfrac12+\tanh$                   & 25 & 30.6 & 213 & 14{,}155 & 98.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cost} separates two things that are easy to conflate. The latency
+advantage of short $T$ is real and large --- $6.4\times$ from $T=25$ to $T=2$ --- but it
+comes from the \emph{number of sequential steps}, not from event sparsity: under direct
+encoding the first layer is a dense analogue matmul costing $T\times784\times1000$
+MACs, which at $T=25$ is $29\times$ the operation count of the equally-sized ANN. Only
+at $T=1$ does the total operation count ($786{,}119$) come within $1.17\times$ of the
+ANN. The analogue domain does reduce activity markedly relative to a sigmoid domain
+with the same architecture --- $14{,}155$ events per sample versus $25{,}077$ at
+$T=25$, and $5{,}068$ versus $6{,}888$ at $T=2$ --- but it remains denser than the
+binary LIF, which is the price of the extra readout resolution.
+
+\subsection*{Poisson input encoding}
+
+All results above use direct (constant-current) input, which is the standard choice for
+directly trained SNNs but carries no sampling noise. To check that the conclusions are
+not an artefact of a noiseless input, we reran both neurons with rate coding: at every
+step the input is redrawn as $m_t\sim\mathrm{Bernoulli}(x)$. The model is now
+stochastic, so accuracy is averaged over five independent draws of the whole test set,
+and stability is measured over ten.
+
+\begin{table}[t]
+\centering
+\caption{Direct versus Poisson (Bernoulli-per-step) input encoding, both neurons, three
+inference windows. Poisson entries are the mean of five independent draws (s.d.\ across
+draws in parentheses); ``unstable'' is the fraction of test images whose prediction
+changes across ten independent draws with the weights fixed. Direct entries are
+deterministic, hence zero instability.}
+\label{tab:poisson}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+$T$ & encoding & $f=\sigma$ & binary LIF & difference & unstable $f=\sigma$ & unstable LIF \\
+\midrule
+1  & direct  & 97.42 & 94.25 & $+3.17$ & --- & --- \\
+1  & Poisson & \textbf{97.31} (0.06) & \textbf{93.29} (0.13) & $\mathbf{+4.03\pm0.06}$ & \textbf{4.65} & \textbf{12.53} \\
+\midrule
+2  & direct  & 98.00 & 96.67 & $+1.33$ & --- & --- \\
+2  & Poisson & \textbf{97.77} (0.06) & \textbf{96.22} (0.09) & $\mathbf{+1.55\pm0.05}$ & 3.09 & 5.89 \\
+\midrule
+25 & direct  & 98.43 & 98.48 & $-0.05$ & --- & --- \\
+25 & Poisson & \textbf{98.51} (0.01) & \textbf{98.37} (0.04) & $+0.14\pm0.02$ & 0.86 & 0.86 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Five observations follow from Table~\ref{tab:poisson}.
+
+\emph{First}, the analogue neuron is almost immune to the encoding switch, while the
+binary one is not. Switching from direct to Poisson moves $f=\sigma$ by $-0.11$, $-0.23$ and $+0.08$
+points at $T=1,2,25$, but moves the binary LIF by $-0.96$, $-0.45$ and $-0.11$. A single step already has an SNR of only
+$2.4$ at the first layer (drive signal s.d.\ $0.18$ against per-step sampling noise
+$0.075$), yet the analogue readout degrades far less.
+
+\emph{Second}, the advantage of the analogue domain is not an artefact of the noiseless
+input --- it is \emph{larger} under rate coding at short $T$: $+4.03$ points at $T=1$
+against $+3.17$ under direct encoding, and $+1.55$ against $+1.33$ at $T=2$.
+
+\emph{Third}, that advantage nevertheless shrinks with $T$ and is nearly gone at
+$T=25$ ($+0.14$, seven standard errors but practically negligible). With enough
+integration steps the binary count recovers the resolution that the amplitude supplies
+immediately.
+
+\emph{Fourth}, this is mirrored by the instability column. At $T=1$ the binary LIF
+changes its prediction on \SI{12.53}{\percent} of images against \SI{4.65}{\percent} for
+the analogue neuron --- a factor of $2.7$ --- and the two converge to the same
+\SI{0.86}{\percent} by $T=25$. The mechanism is the discretisation that made
+tie-breaking matter in the first place: a binary readout must decide a
+$0\leftrightarrow1$ flip on an integer count, so one unlucky resampling can move a unit
+across threshold, whereas a continuous amplitude only shifts and rarely reorders the
+$\arg\max$.
+
+\emph{Fifth}, and this corrects a conclusion that only holds for direct input, neither
+neuron saturates at $T=2$ under rate coding: from $T=2$ to $T=25$ the analogue neuron
+gains $+0.74$ points and the binary LIF $+2.15$, against $+0.19$ (n.s.) and $+1.81$
+under direct encoding. Under direct encoding there is no noise left to average, whereas
+under Poisson the input noise falls as $1/\sqrt T$, so more steps genuinely buy
+information. Majority voting over the five draws recovers a further $+0.28$,
+$+0.09$ and $+0.01$ points for the analogue neuron at $T=1,2,25$ --- largest exactly
+where the single-draw variance is largest.
+
+% TODO: figures.  Suggested:
+% \begin{figure}[t]\centering
+%   \includegraphics[width=\linewidth]{curves.png}
+%   \caption{Training curves for the configurations of Table~\ref{tab:Tsweep}.}
+% \end{figure}
+
+\section{Discussion}
+
+\paragraph{Two conditions, one mechanism.} Requirements (i) and (ii) look
+contradictory --- the jump must exist, the branch must vanish --- and they are the two
+halves of one statement: \emph{the gradient must be concentrated near threshold}.
+Far below threshold the surrogate must still reach (to bootstrap); far above it must
+not (to avoid collapse). A domain whose derivative peaks at threshold and decays
+exponentially on both sides satisfies this most cleanly, which is what
+$\tfrac12+\tanh z$ provides.
+
+\paragraph{What the amplitude buys.} At short $T$ the binary readout has almost no
+resolution: at $T=1$ each class score is in $\{0,1\}$, so whenever two classes fire the
+$\arg\max$ cannot separate them and falls back to the index order. We measure this
+directly: with a binary readout \SI{8.6}{\percent} of test images are tied at the
+maximum and accuracy on the tied subset is \SI{43.0}{\percent}; with an analogue
+domain the tie rate drops to \SI{0.1}{\percent} and the two-class subset is classified
+at \SI{80.2}{\percent} instead of \SI{53.2}{\percent}. The amplitude's first, and
+perhaps only, contribution is tie-breaking --- which is why it matters most at short
+$T$ and vanishes by $T=25$.
+
+\paragraph{Limitations.} The headline rows for $f=\tfrac12+\tanh z$ at $T=1$ and $T=2$
+are single-seed; only $T=25$ has been repeated, where the second seed moves the result
+by $+0.04$ points. For the domain $f=\sigma$ all three $T$ values are two-seed. The
+comparison against published work is limited: we do not reproduce any specific prior
+result, we do not run multi-level firing or any other multi-valued neuron as a baseline,
+and the binary LIF baseline is our own implementation of the standard recipe
+rather than a published number; the claim is therefore about the ordering of amplitude
+domains under one fixed protocol, not about the state of the art on MNIST. Most experiments
+use direct (constant-current) input encoding, which is the standard
+choice for directly trained SNNs; the Poisson check in the previous section is a single
+seed at a single $T$ and only two models, so it establishes the direction of the effect
+rather than its size.
+
+\section{Conclusion}
+
+An amplitude-carrying spike is a threshold crossing multiplied by an analogue domain,
+$s=H(z)f(z)$, and the product rule turns its gradient into two terms with opposite
+requirements. $f(0)>0$ is needed for a silent network to start; $f'$ decaying above
+threshold is needed for it not to finish in a degenerate corner. On MNIST the domain
+$\tfrac12+\tanh z$ satisfies both and is the best of six we tried, matching a binary
+LIF at $T=25$ and beating it by $1.6$ points at $T=2$ with a two-step window.
+
+\appendix
+\section{Implementation notes}
+
+The neuron is a single custom \texttt{autograd.Function}. Forward returns
+$H(z)f(z)$; backward returns the product rule of \eqref{eq:product} with $\delta$
+replaced by a fast-sigmoid pseudo-derivative of slope $25$.
+The reset is applied with the hard gate and is not differentiated, so the state path
+contributes the factor $(1-H(z))$.
+The code, all result files and a reproduction script accompany this document:
+\texttt{surrogate/neuron.py}, \texttt{surrogate/train.py}, \texttt{surrogate/bench.py}
+and the per-run \texttt{summary.json} / \texttt{metrics.csv} in \texttt{surrogate/runs/}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

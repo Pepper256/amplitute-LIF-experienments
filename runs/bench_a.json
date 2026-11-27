@@ -1,0 +1,347 @@
+{
+  "device": "cuda",
+  "rows": [
+    {
+      "model": "ANN 784-512-512-10 (BN folded)",
+      "kind": "ann",
+      "T": 1,
+      "params": 671754,
+      "param_KiB": 2624.0390625,
+      "macs_per_sample": 671754,
+      "latency_b1": {
+        "median_ms": 0.9174000006169081,
+        "p90_ms": 1.12269999954151,
+        "min_ms": 0.6328999988909345,
+        "samples_per_s": 1090.0370605270846
+      },
+      "throughput_bB": {
+        "median_ms": 3.9362500010611257,
+        "p90_ms": 4.080099999555387,
+        "min_ms": 3.2038000026659574,
+        "samples_per_s": 254.04890434561378
+      },
+      "peak_mem_MiB": 43.19287109375,
+      "train_s": 122.3,
+      "test_acc": 0.9853
+    },
+    {
+      "model": "LIF T=25 (01 baseline)",
+      "kind": "snn",
+      "T": 25,
+      "f_shape": "linear",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 19600000,
+      "layer2_events_per_sample": 8793.4375,
+      "total_ops_per_sample": 19608793.4375,
+      "latency_b1": {
+        "median_ms": 27.929400001085014,
+        "p90_ms": 29.70160000040778,
+        "min_ms": 23.232200001075398,
+        "samples_per_s": 35.80456436447441
+      },
+      "throughput_bB": {
+        "median_ms": 61.934300001667,
+        "p90_ms": 63.10329999905662,
+        "min_ms": 60.35690000135219,
+        "samples_per_s": 16.146141959674758
+      },
+      "peak_mem_MiB": 162.3740234375,
+      "mean_spike_value": 1.0,
+      "train_s": 487.9,
+      "test_acc": 0.9848
+    },
+    {
+      "model": "LIF T=2",
+      "kind": "snn",
+      "T": 2,
+      "f_shape": "linear",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 1568000,
+      "layer2_events_per_sample": 5970.2734375,
+      "total_ops_per_sample": 1573970.2734375,
+      "latency_b1": {
+        "median_ms": 3.843199998300406,
+        "p90_ms": 4.368900001281872,
+        "min_ms": 2.942399998573819,
+        "samples_per_s": 260.1998335871758
+      },
+      "throughput_bB": {
+        "median_ms": 11.396550000426942,
+        "p90_ms": 12.61299999896437,
+        "min_ms": 9.714700001495657,
+        "samples_per_s": 87.7458529083396
+      },
+      "peak_mem_MiB": 69.4033203125,
+      "mean_spike_value": 1.0,
+      "train_s": 200.4,
+      "test_acc": 0.9667
+    },
+    {
+      "model": "v5 linear+sig T=2",
+      "kind": "snn",
+      "T": 2,
+      "f_shape": "linear",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 1568000,
+      "layer2_events_per_sample": 7111.50390625,
+      "total_ops_per_sample": 1575111.50390625,
+      "latency_b1": {
+        "median_ms": 4.225149999911082,
+        "p90_ms": 4.724399997940054,
+        "min_ms": 3.2891000009840354,
+        "samples_per_s": 236.6779877687289
+      },
+      "throughput_bB": {
+        "median_ms": 12.617250000403146,
+        "p90_ms": 13.375800001085736,
+        "min_ms": 11.418000001867767,
+        "samples_per_s": 79.25657333951915
+      },
+      "peak_mem_MiB": 74.1513671875,
+      "mean_spike_value": 1.752765483687577,
+      "train_s": 197.9,
+      "test_acc": 0.9663
+    },
+    {
+      "model": "v5 linear+sig T=25",
+      "kind": "snn",
+      "T": 25,
+      "f_shape": "linear",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 19600000,
+      "layer2_events_per_sample": 47278.28125,
+      "total_ops_per_sample": 19647278.28125,
+      "latency_b1": {
+        "median_ms": 30.000800001289463,
+        "p90_ms": 32.18790000028093,
+        "min_ms": 27.092600001196843,
+        "samples_per_s": 33.332444466714854
+      },
+      "throughput_bB": {
+        "median_ms": 66.5693500013731,
+        "p90_ms": 68.74939999761409,
+        "min_ms": 64.98070000088774,
+        "samples_per_s": 15.021928259467359
+      },
+      "peak_mem_MiB": 212.2939453125,
+      "mean_spike_value": 1.442814899150971,
+      "train_s": 545.2,
+      "test_acc": 0.9662
+    },
+    {
+      "model": "v5 sigmoid+full T=2",
+      "kind": "snn",
+      "T": 2,
+      "f_shape": "sigmoid",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 1568000,
+      "layer2_events_per_sample": 6887.75390625,
+      "total_ops_per_sample": 1574887.75390625,
+      "latency_b1": {
+        "median_ms": 4.087300001629046,
+        "p90_ms": 4.727999999886379,
+        "min_ms": 3.2814000005600974,
+        "samples_per_s": 244.6602890909493
+      },
+      "throughput_bB": {
+        "median_ms": 12.248799999724724,
+        "p90_ms": 14.142500000161817,
+        "min_ms": 10.597600001347018,
+        "samples_per_s": 81.64065051453805
+      },
+      "peak_mem_MiB": 74.1513671875,
+      "mean_spike_value": 0.7067996018749308,
+      "train_s": 198.4,
+      "test_acc": 0.98
+    },
+    {
+      "model": "v5 sigmoid+sig T=2",
+      "kind": "snn",
+      "T": 2,
+      "f_shape": "sigmoid",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 1568000,
+      "layer2_events_per_sample": 7541.796875,
+      "total_ops_per_sample": 1575541.796875,
+      "latency_b1": {
+        "median_ms": 4.236200000377721,
+        "p90_ms": 4.723999998532236,
+        "min_ms": 3.224400003091432,
+        "samples_per_s": 236.06062034626197
+      },
+      "throughput_bB": {
+        "median_ms": 12.463349999961792,
+        "p90_ms": 13.78620000105002,
+        "min_ms": 10.82690000112052,
+        "samples_per_s": 80.23524975251964
+      },
+      "peak_mem_MiB": 73.3486328125,
+      "mean_spike_value": 0.7235066944631481,
+      "train_s": 191.7,
+      "test_acc": 0.969
+    },
+    {
+      "model": "v5 sigmoid+full T=1",
+      "kind": "snn",
+      "T": 1,
+      "f_shape": "sigmoid",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 784000,
+      "layer2_events_per_sample": 3731.1328125,
+      "total_ops_per_sample": 787731.1328125,
+      "latency_b1": {
+        "median_ms": 2.276650000567315,
+        "p90_ms": 2.6104999997187406,
+        "min_ms": 1.8077999993693084,
+        "samples_per_s": 439.2418684254547
+      },
+      "throughput_bB": {
+        "median_ms": 7.524749998992775,
+        "p90_ms": 12.185599996882956,
+        "min_ms": 6.853099999716505,
+        "samples_per_s": 132.89478057528223
+      },
+      "peak_mem_MiB": 67.7841796875,
+      "mean_spike_value": 0.7558008325743062,
+      "train_s": 165.8,
+      "test_acc": 0.9742
+    },
+    {
+      "model": "v5 sigmoid+full T=25",
+      "kind": "snn",
+      "T": 25,
+      "f_shape": "sigmoid",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 19600000,
+      "layer2_events_per_sample": 25076.9140625,
+      "total_ops_per_sample": 19625076.9140625,
+      "latency_b1": {
+        "median_ms": 29.63044999887643,
+        "p90_ms": 32.04270000060205,
+        "min_ms": 23.247699999046745,
+        "samples_per_s": 33.7490655740267
+      },
+      "throughput_bB": {
+        "median_ms": 64.77210000048217,
+        "p90_ms": 68.08870000168099,
+        "min_ms": 63.58139999792911,
+        "samples_per_s": 15.438746003179702
+      },
+      "peak_mem_MiB": 212.2939453125,
+      "mean_spike_value": 0.5833578510021512,
+      "train_s": 482.0,
+      "test_acc": 0.9843
+    },
+    {
+      "model": "v5 tanh+0.5 T=1",
+      "kind": "snn",
+      "T": 1,
+      "f_shape": "tanh_const",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 784000,
+      "layer2_events_per_sample": 2118.80859375,
+      "total_ops_per_sample": 786118.80859375,
+      "latency_b1": {
+        "median_ms": 2.3585500002809567,
+        "p90_ms": 2.7889999983017333,
+        "min_ms": 1.818600001570303,
+        "samples_per_s": 423.98931541874344
+      },
+      "throughput_bB": {
+        "median_ms": 7.677600000533857,
+        "p90_ms": 8.058899999014102,
+        "min_ms": 7.279099998413585,
+        "samples_per_s": 130.24903614807565
+      },
+      "peak_mem_MiB": 67.7841796875,
+      "mean_spike_value": 1.1353324080731544,
+      "train_s": 161.7,
+      "test_acc": 0.9803
+    },
+    {
+      "model": "v5 tanh+0.5 T=2",
+      "kind": "snn",
+      "T": 2,
+      "f_shape": "tanh_const",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 1568000,
+      "layer2_events_per_sample": 5067.98828125,
+      "total_ops_per_sample": 1573067.98828125,
+      "latency_b1": {
+        "median_ms": 4.268700000466197,
+        "p90_ms": 4.66220000089379,
+        "min_ms": 3.335299999889685,
+        "samples_per_s": 234.2633588424549
+      },
+      "throughput_bB": {
+        "median_ms": 13.039250001384062,
+        "p90_ms": 14.397400002053473,
+        "min_ms": 11.989599999651546,
+        "samples_per_s": 76.69152749535857
+      },
+      "peak_mem_MiB": 73.3486328125,
+      "mean_spike_value": 1.052795291370081,
+      "train_s": 185.9,
+      "test_acc": 0.9827
+    },
+    {
+      "model": "v5 tanh+0.5 T=25",
+      "kind": "snn",
+      "T": 25,
+      "f_shape": "tanh_const",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "state_KiB_per_sample": 3.9453125,
+      "layer1_macs_per_sample": 19600000,
+      "layer2_events_per_sample": 14155.25390625,
+      "total_ops_per_sample": 19614155.25390625,
+      "latency_b1": {
+        "median_ms": 30.201100000340375,
+        "p90_ms": 32.09670000069309,
+        "min_ms": 25.597199997719144,
+        "samples_per_s": 33.111376737560214
+      },
+      "throughput_bB": {
+        "median_ms": 66.15665000026638,
+        "p90_ms": 68.72940000175731,
+        "min_ms": 64.79219999891939,
+        "samples_per_s": 15.11563841270641
+      },
+      "peak_mem_MiB": 213.0966796875,
+      "mean_spike_value": 0.7843743144178191,
+      "train_s": 496.7,
+      "test_acc": 0.9846
+    }
+  ]
+}
