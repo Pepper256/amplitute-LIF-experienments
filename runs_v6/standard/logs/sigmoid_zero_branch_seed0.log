@@ -1,0 +1,28 @@
+device=cuda  dataset=mnist  in_dim=784  input_scale=1
+params=795,010  T=2  hidden=1000
+neuron=v5  beta=0.9  theta=1.0  pi=1.0  amp_cap=1  grad_mode=branch  surrogate=fast_sigmoid  readout=charge  spike_norm=none  f=sigmoid
+effective_reset=zero  jump_rule=f0  cap_grad=exact  f(0)=0.5  logit_reduce=sum  cache_direct=True
+epoch  1/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [13s]
+epoch  2/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [24s]
+epoch  3/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [34s]
+epoch  4/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [45s]
+epoch  5/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [56s]
+epoch  6/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [66s]
+epoch  7/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [77s]
+epoch  8/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [88s]
+epoch  9/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [98s]
+epoch 10/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [109s]
+epoch 11/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [119s]
+epoch 12/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [130s]
+epoch 13/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [141s]
+epoch 14/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [152s]
+epoch 15/15  loss 2.3026  train 9.79%  val 10.82% (charge 10.82 / count 10.82)  [164s]
+
+=== test ===
+accuracy (charge readout) : 9.80%
+accuracy (count  readout) : 9.80%
+best val 10.82% @ epoch 1
+hidden events / sample    : 4.2
+mean actual event value   : +0.5343
+events/synapse            : 0.000   [analog weighted write]
+outputs                   : E:\U of T related\amplitude-encoding-snn-v6\runs_v6\standard\sigmoid_zero_branch_seed0\best.pt, E:\U of T related\amplitude-encoding-snn-v6\runs_v6\standard\sigmoid_zero_branch_seed0\metrics.csv, E:\U of T related\amplitude-encoding-snn-v6\runs_v6\standard\sigmoid_zero_branch_seed0\summary.json

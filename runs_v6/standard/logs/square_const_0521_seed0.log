@@ -1,0 +1,11 @@
+device=cuda  dataset=mnist  in_dim=784  input_scale=1
+params=795,010  T=2  hidden=1000
+neuron=v5  beta=0.9  theta=1.0  pi=1.0  amp_cap=1  grad_mode=full  surrogate=fast_sigmoid  readout=charge  spike_norm=none  f=square_const
+effective_reset=zero  jump_rule=f0  cap_grad=exact  f(0)=0.521  logit_reduce=sum  cache_direct=True
+epoch  1/15  loss 0.4900  train 85.42%  val 93.66% (charge 93.66 / count 75.66)  [15s]
+epoch  2/15  loss 0.1776  train 95.63%  val 95.72% (charge 95.72 / count 71.56)  [28s]
+epoch  3/15  loss 0.1313  train 96.78%  val 96.76% (charge 96.76 / count 75.50)  [40s]
+epoch  4/15  loss 0.0914  train 97.74%  val 96.76% (charge 96.76 / count 67.50)  [52s]
+epoch  5/15  loss 0.0754  train 98.10%  val 97.54% (charge 97.54 / count 77.84)  [64s]
+epoch  6/15  loss 0.0628  train 98.38%  val 97.42% (charge 97.42 / count 73.64)  [75s]
+epoch  7/15  loss 0.0561  train 98.57%  val 96.92% (charge 96.92 / count 70.42)  [86s]

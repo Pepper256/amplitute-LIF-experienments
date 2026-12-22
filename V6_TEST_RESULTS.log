@@ -1,0 +1,29 @@
+test_branch_finite_difference (__main__.V6Tests.test_branch_finite_difference) ... ok
+test_cache_and_stats_path (__main__.V6Tests.test_cache_and_stats_path) ... ok
+test_evaluation_invalid_and_weighted (__main__.V6Tests.test_evaluation_invalid_and_weighted) ... ok
+test_event_stats (__main__.V6Tests.test_event_stats) ... ok
+test_invalid_and_norm (__main__.V6Tests.test_invalid_and_norm) ... ok
+test_legacy_and_cap_ste (__main__.V6Tests.test_legacy_and_cap_ste) ... ok
+test_linear_affine_same_gradient (__main__.V6Tests.test_linear_affine_same_gradient) ... ok
+test_reset_and_ann_equivalence (__main__.V6Tests.test_reset_and_ann_equivalence) ... ok
+test_timing_inference (__main__.V6Tests.test_timing_inference) ... ok
+test_train_pipeline_synthetic (__main__.V6Tests.test_train_pipeline_synthetic) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.101s
+
+OK
+device=cpu  dataset=mnist  in_dim=784  input_scale=1
+params=6,370  T=2  hidden=8
+neuron=v5  beta=0.9  theta=1.0  pi=1.0  amp_cap=1  grad_mode=full  surrogate=fast_sigmoid  readout=charge  spike_norm=none  f=sigmoid
+effective_reset=zero  jump_rule=f0  cap_grad=exact  f(0)=0.5  logit_reduce=sum  cache_direct=True
+epoch  1/1  loss 2.3026  train 12.50%  val 12.50% (charge 12.50 / count 12.50)  [0s]
+
+=== test ===
+accuracy (charge readout) : 12.50%
+accuracy (count  readout) : 12.50%
+best val 12.50% @ epoch 1
+hidden events / sample    : 0.6
+mean actual event value   : +0.5156
+events/synapse            : 0.001   [analog weighted write]
+outputs                   : /tmp/tmp3voiab6t/best.pt, /tmp/tmp3voiab6t/metrics.csv, /tmp/tmp3voiab6t/summary.json

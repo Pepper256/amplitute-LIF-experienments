@@ -1,0 +1,99 @@
+{
+  "device": "cuda",
+  "dataset": "mnist",
+  "rows": [
+    {
+      "dataset": "mnist",
+      "model": "v5 sigmoid T=1",
+      "T": 1,
+      "f_shape": "sigmoid",
+      "grad_mode": "full",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "hidden_events_per_sample": 373.11328125,
+      "out_events_per_sample": 1.080078125,
+      "mean_spike_value": 0.7558008325743062,
+      "layer1_macs_per_sample": 784000,
+      "layer2_events_per_sample": 3731.1328125,
+      "total_ops_per_sample": 787731.1328125,
+      "latency_b1": {
+        "median_ms": 1.9879500032402575,
+        "p90_ms": 2.6693000036175363,
+        "min_ms": 1.5979999952833168,
+        "samples_per_s": 503.0307595110797
+      },
+      "throughput_bB": {
+        "median_ms": 7.28855000124895,
+        "p90_ms": 7.699000001593959,
+        "min_ms": 6.96099999913713,
+        "samples_per_s": 137.2015009609102
+      },
+      "peak_mem_MiB": 61.732421875,
+      "train_s": 165.8,
+      "test_acc": 0.9742
+    },
+    {
+      "dataset": "mnist",
+      "model": "v5 tanh+0.5 T=1",
+      "T": 1,
+      "f_shape": "tanh_const",
+      "grad_mode": "full",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "hidden_events_per_sample": 211.880859375,
+      "out_events_per_sample": 1.052734375,
+      "mean_spike_value": 1.1353324080731544,
+      "layer1_macs_per_sample": 784000,
+      "layer2_events_per_sample": 2118.80859375,
+      "total_ops_per_sample": 786118.80859375,
+      "latency_b1": {
+        "median_ms": 1.9714499976544175,
+        "p90_ms": 2.730500003963243,
+        "min_ms": 1.6409000018029474,
+        "samples_per_s": 507.24086392745204
+      },
+      "throughput_bB": {
+        "median_ms": 7.130250003683614,
+        "p90_ms": 8.359899999049958,
+        "min_ms": 6.809099999372847,
+        "samples_per_s": 140.24753683017877
+      },
+      "peak_mem_MiB": 62.00732421875,
+      "train_s": 161.7,
+      "test_acc": 0.9803
+    },
+    {
+      "dataset": "mnist",
+      "model": "binary LIF T=1",
+      "T": 1,
+      "f_shape": "linear",
+      "grad_mode": "full",
+      "params": 795010,
+      "param_KiB": 3105.5078125,
+      "synapses": 794000,
+      "hidden_events_per_sample": 373.0234375,
+      "out_events_per_sample": 1.064453125,
+      "mean_spike_value": 1.0,
+      "layer1_macs_per_sample": 784000,
+      "layer2_events_per_sample": 3730.234375,
+      "total_ops_per_sample": 787730.234375,
+      "latency_b1": {
+        "median_ms": 1.7514499995741062,
+        "p90_ms": 2.3249000005307607,
+        "min_ms": 1.539600001706276,
+        "samples_per_s": 570.9554941580784
+      },
+      "throughput_bB": {
+        "median_ms": 6.953299998713192,
+        "p90_ms": 7.682399998884648,
+        "min_ms": 6.510200000775512,
+        "samples_per_s": 143.81660509183618
+      },
+      "peak_mem_MiB": 59.759765625,
+      "train_s": 162.9,
+      "test_acc": 0.9425
+    }
+  ]
+}

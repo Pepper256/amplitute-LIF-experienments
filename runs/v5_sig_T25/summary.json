@@ -1,0 +1,30 @@
+{
+  "best_epoch": 14,
+  "best_val_acc": 0.9684,
+  "test_acc": 0.9662,
+  "test_acc_charge": 0.9662,
+  "test_acc_count": 0.6752,
+  "hidden_events_per_sample": 4989.5781,
+  "out_events_per_sample": 154.8455,
+  "mean_amplitude": 0.4640910299601328,
+  "silent_frac": 0.6345886280059815,
+  "synapses": 794000.0,
+  "synapse_events_per_inference": 49895.780999999995,
+  "events_per_synapse": 0.06284103400503778,
+  "mean_event_amplitude": 0.4640910299601328,
+  "amp_cap": 1.0,
+  "event_kind": "analog weighted write (pi + overshoot)",
+  "input_layer_mode": "analog (direct)",
+  "neuron_cfg": {
+    "neuron": "v5",
+    "beta": 0.9,
+    "theta": 1.0,
+    "pi": 1.0,
+    "amp_cap": 1.0,
+    "slope": 25.0,
+    "surrogate": "fast_sigmoid",
+    "grad_mode": "sig"
+  },
+  "params": 795010.0,
+  "wall_clock_s": 545.2
+}
